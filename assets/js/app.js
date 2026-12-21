@@ -366,11 +366,13 @@
     const bodyInput = $('#reviewBody').value.trim();
     const stars = starStr(selectedStar);
     const title = `[${cat.name}] ${stars} ${titleInput || '한줄 후기'}`;
+    const now = new Date();
+    const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const body = [
       `⭐ 별점: ${stars}`,
       `후기: ${titleInput || ''}`,
       bodyInput ? `\n${bodyInput}` : '',
-      `\n---\n오토머니노트 홈페이지에서 작성 (${new Date().toISOString().slice(0, 10)})`
+      `\n---\n오토머니노트 홈페이지에서 작성 (${ymd})`
     ].join('\n').trim();
     const url = `${REPO.discussionsUrl}/new?category=${encodeURIComponent(macroSlugOf(cat))}`
       + `&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
