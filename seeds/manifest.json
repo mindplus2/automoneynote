@@ -1,0 +1,13 @@
+[
+ {"file":"01-welcome.md","categoryId":"DIC_kwDOWcUuE84DOCW2","title":"[공지] 오토머니노트 공식 홈페이지 오픈 — 광고·뻔한 추천 없이 '찐 후기'만 모아요","labels":[],"reactions":["THUMBS_UP","HEART"]},
+ {"file":"02-ai-prompts.md","categoryId":"DIC_kwDOWcUuE84DOCXi","title":"[AI 프롬프트] 블로그·쇼츠 글을 사람 말투로 바꾸는 프롬프트 3종 (실사용본)","labels":["ai-prompt"],"reactions":["THUMBS_UP","HEART","ROCKET"]},
+ {"file":"03-automation.md","categoryId":"DIC_kwDOWcUuE84DOCXi","title":"[자동화 코드] 매일 아침 8시 점검 봇 만들기 — GitHub Actions + Python 최소 예시","labels":["automation-bot","python-script"],"reactions":["THUMBS_UP","ROCKET"]},
+ {"file":"04-python.md","categoryId":"DIC_kwDOWcUuE84DOCXi","title":"[파이썬] 사진 100장 한 번에 리사이즈·워터마크 — Pillow 25줄 스크립트","labels":["python-script"],"reactions":["THUMBS_UP","HEART"]},
+ {"file":"05-indie.md","categoryId":"DIC_kwDOWcUuE84DOCXk","title":"[1인 개발] 무료 앱 가림쏙·쿠폰쏙을 원스토어에 올리기까지 — 실제 타임라인과 반려 기록","labels":["indie-launch"],"reactions":["THUMBS_UP","HEART","ROCKET"]},
+ {"file":"06-tax.md","categoryId":"DIC_kwDOWcUuE84DOCX3","title":"[절세·연말정산] 카드공제·월세 세액공제 — 헷갈렸던 기준 3가지 정리","labels":["tax"],"reactions":["THUMBS_UP","HEART"]},
+ {"file":"07-car.md","categoryId":"DIC_kwDOWcUuE84DOCX3","title":"[자동차·이동] 겨울철 차량 방전·블랙아이스 — 출근 전 1분 체크리스트","labels":["car-mobility"],"reactions":["THUMBS_UP","ROCKET"]},
+ {"file":"08-value.md","categoryId":"DIC_kwDOWcUuE84DOCX3","title":"[가성비·꿀템] 겨울 가전·꿀템 고를 때 실패 덜하는 4가지 기준","labels":["value-items"],"reactions":["THUMBS_UP"]},
+ {"file":"09-garimssok.md","categoryId":"DIC_kwDOWcUuE84DOCW4","title":"[가림쏙] 신분증 사진 보낼 때 꼭 하는 3가지 — v1.0.0 써보고 남기는 찐 후기","labels":["app-feedback"],"reactions":["THUMBS_UP","HEART","ROCKET"]},
+ {"file":"10-couponssok.md","categoryId":"DIC_kwDOWcUuE84DOCW4","title":"[쿠폰쏙] 사진첩 기프티콘 자동 찾기 써본 후기 + 만료 알림 정리 팁","labels":["app-feedback"],"reactions":["THUMBS_UP","HEART"]},
+ {"file":"11-daily.md","categoryId":"DIC_kwDOWcUuE84DOCW3","title":"[자유 수다] 24개 게시판, 어디에 뭘 쓰면 좋을까요? (카테고리 가이드)","labels":["daily-talk"],"reactions":["THUMBS_UP"]}
+]
