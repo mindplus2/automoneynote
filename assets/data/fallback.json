@@ -1,0 +1,246 @@
+{
+ "generated_at": "2026-12-22",
+ "items": [
+  {
+   "number": 1,
+   "title": "[공지] 오토머니노트 공식 홈페이지 오픈 — 광고·뻔한 추천 없이 '찐 후기'만 모아요",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/1",
+   "body": "## 오토머니노트 공식 홈페이지가 문을 열었어요 🎉\n\n여기서는 **직접 써보고・해보고 남기는 '찐' 후기와 실전 정보**를 나눕니다. 광고성 추천, 어디서나 보는 뻔한 요약은 지양해요.\n\n### 이 공간에서 할 수 있는 것\n- **24개 주제 게시판**에서 생활·금융·AI·코드·수익화·취미 이야기를 자유롭게 공유\n- 각 글과 카테고리에 **⭐ 별점(1~5)** 과 한줄 후기・댓글, 👍❤️🚀 반응 남기기\n- 가림쏙・쿠폰쏙 같은 무료 앱의 **사용 팁・버그・기능 건의**\n\n### 찐 후기 작성 규칙 (딱 3개)\n1. 글 제목 맨 앞에 카테고리 태그를 붙여 주세요. 예: `[AI 프롬프트] ...`\n2. 본문에 별점과 한줄 후기를 적어 주세요.\n   ```\n   ⭐ 별점: ★★★★☆\n   후기: 한 줄로 솔직하게\n   ```\n3. 광고・제휴 링크를 넣을 때는 **대가성 문구**를 꼭 함께 적어 주세요.\n\n### 반응 남기는 법\n글 아래 👍 ❤️ 🚀 버튼(리액션)으로 도움이 됐는지 표현해 주세요. 좋은 글에는 반응을, 아쉬운 점은 댓글로 솔직하게 남겨 주시면 됩니다.\n\n- 자유 정보 공유: https://github.com/mindplus2/automoneynote/discussions/categories/자유-정보-공유\n- 앱 건의・Q&A: https://github.com/mindplus2/automoneynote/discussions/categories/앱-건의-q-a\n\n⭐ 별점: ★★★★★\n후기: 광고・뻔한 추천 대신 직접 해보고 남기는 정보만 모아요.\n",
+   "labels": [],
+   "category": {
+    "slug": "공지-사이트-소식"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:25Z",
+   "reactions": {
+    "total_count": 2,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 0
+   }
+  },
+  {
+   "number": 2,
+   "title": "[AI 프롬프트] 블로그·쇼츠 글을 사람 말투로 바꾸는 프롬프트 3종 (실사용본)",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/2",
+   "body": "AI로 글을 써도 \"어디서 본 AI 냄새\"가 나는 데는 이유가 있어요. `~입니다`만 반복되거나, 결론을 두루뭉술하게 넘기거나, 실제 경험이 빠져 있으면 바로 티가 나죠. 아래 3개는 블로그·쇼츠 대본·상품 소개에 실제로 돌려보고 쓸 만했던 프롬프트만 골랐어요.\n\n## 1) 사람 말투로 다시 쓰게 하는 프롬프트\n\n```text\n아래 글을 한국어 블로그 문체로 다시 써 주세요.\n- 기본은 \"~입니다/~합니다\"지만, 독자에게 말을 거는 대목은 \"~해요/~거든요/~더라고요\"를 섞기\n- 같은 어미가 3번 이상 연달아 나오지 않게\n- 숫자·기준·조건은 그대로 두고, 과장·광고 표현은 빼기\n- 추측은 \"확실하진 않지만\"처럼 솔직하게 표시\n[원문 붙여넣기]\n```\n\n## 2) 제목 후보 5개 뽑기 (클릭은 되게, 낚시는 빼고)\n\n```text\n주제: {주제}\n독자: {누가 읽는지}\n아래 형식으로 제목 후보 5개를 만들어 주세요.\n1) 검색어가 앞에 오는 제목 (25~35자)\n2) 숫자·기간이 들어가는 제목\n3) 질문형 제목\n4) 반전·비교형 제목\n5) 결론을 살짝 숨긴 제목\n각 후보 아래에 \"왜 클릭이 되는지\" 한 줄 설명도 붙여 주세요.\n```\n\n## 3) 쇼츠 40초 대본 뼈대 만들기\n\n```text\n주제: {주제} / 길이: 40~45초 / 말투: 차분한 진행자\n구성:\n- 0~4초: \"이거 모르고 그냥 쓰면 손해\" 같은 훅 1문장\n- 4~12초: 문제 상황 1가지\n- 12~34초: 해결 기준 3가지 (번호로, 각 1~2문장)\n- 34~42초: 오늘 바로 할 수 있는 1가지 + 저장 유도\n자막에 들어갈 15자 이내 문장으로 끊어서 써 주세요.\n```\n\n## 써보고 느낀 점\n- 프롬프트 뒤에 **\"말투 예시 2문장\"을 직접 붙여 주는 게** 가장 효과가 컸어요. 예시가 없으면 어디서나 보는 AI 문체로 돌아갑니다.\n- 한 번에 다 시키지 말고 \"초안 → 말투 교정 → 제목\" 3단계로 나눠 돌리면 결과가 훨씬 자연스러워요.\n\n⭐ 별점: ★★★★★\n후기: 셋 중 1번은 블로그에 바로 쓸 수 있었고, 3번은 쇼츠 대본 틀로 매주 써먹고 있어요.\n",
+   "labels": [
+    {
+     "name": "ai-prompt"
+    }
+   ],
+   "category": {
+    "slug": "ai-코드-툴"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:26Z",
+   "reactions": {
+    "total_count": 3,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 1
+   }
+  },
+  {
+   "number": 3,
+   "title": "[자동화 코드] 매일 아침 8시 점검 봇 만들기 — GitHub Actions + Python 최소 예시",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/3",
+   "body": "매일 아침 8시에 블로그·스토어·메일을 하나씩 열어 보는 게 제일 귀찮죠. GitHub Actions 무료 티어(공개 저장소는 사실상 무제한)로 **매일 정해진 시각에 파이썬 점검 스크립트를 돌리고 결과를 저장**하는 최소 골격이에요.\n\n## 핵심 YAML (`/.github/workflows/daily-check.yml`)\n\n```yaml\nname: daily-check\non:\n  schedule:\n    - cron: '0 23 * * *'   # UTC 23:00 = KST 08:00\n  workflow_dispatch:        # 수동 실행 버튼\npermissions:\n  contents: write           # 결과 파일을 커밋하기 위해\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - name: Run checks\n        env:\n          CHECK_SECRET: ${{ secrets.CHECK_SECRET }}\n        run: python check.py\n      - name: Commit result\n        run: |\n          git config user.name \"bot\"\n          git config user.email \"bot@users.noreply.github.com\"\n          git add data/ -A\n          git diff --cached --quiet || git commit -m \"chore: daily check $(date -u +%F)\"\n          git push\n```\n\n## 점검 스크립트 뼈대 (`check.py`)\n\n```python\nimport json, os, urllib.request, datetime\n\ndef get_json(url, token=None):\n    req = urllib.request.Request(url)\n    if token:\n        req.add_header(\"Authorization\", f\"Bearer {token}\")\n    with urllib.request.urlopen(req, timeout=20) as r:\n        return json.load(r)\n\ndef main():\n    today = datetime.date.today().isoformat()\n    result = {\"date\": today, \"ok\": True, \"notes\": []}\n    try:\n        # 여기에 확인하고 싶은 API·페이지 점검을 넣으세요.\n        result[\"notes\"].append(\"check finished\")\n    except Exception as e:\n        result[\"ok\"] = False\n        result[\"error\"] = str(e)\n    os.makedirs(\"data\", exist_ok=True)\n    with open(f\"data/{today}.json\", \"w\", encoding=\"utf-8\") as f:\n        json.dump(result, f, ensure_ascii=False, indent=2)\n\nif __name__ == \"__main__\":\n    main()\n```\n\n## 실전 팁\n- `cron`은 **UTC 기준**이에요. 한국 08:00은 UTC 23:00(`0 23 * * *`)입니다.\n- 비밀 값은 코드에 쓰지 말고 저장소 **Settings → Secrets**에 넣고 `${{ secrets.이름 }}`으로 꺼내요.\n- 공개 저장소라도 `GITHUB_TOKEN`은 읽기 전용인 경우가 있어, 커밋이 필요하면 `permissions: contents: write`를 꼭 적어 주세요.\n- GitHub Actions는 설정 시각에서 몇 분 늦게 실행될 수 있어요. 정확한 시각이 필요하면 외부 스케줄러를 같이 쓰세요.\n\n⭐ 별점: ★★★★★\n후기: 이 골격만 한 번 만들어 두면 매일 아침 확인하는 일이 \"알림 보기\"로 줄어요.\n",
+   "labels": [
+    {
+     "name": "automation-bot"
+    },
+    {
+     "name": "python-script"
+    }
+   ],
+   "category": {
+    "slug": "ai-코드-툴"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:29Z",
+   "reactions": {
+    "total_count": 2,
+    "+1": 1,
+    "heart": 0,
+    "rocket": 1
+   }
+  },
+  {
+   "number": 4,
+   "title": "[파이썬] 사진 100장 한 번에 리사이즈·워터마크 — Pillow 25줄 스크립트",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/4",
+   "body": "상품 사진 100장을 올릴 때마다 포토샵을 여는 건 너무 오래 걸려요. 파이썬 **Pillow**만 있으면 25줄로 끝납니다.\n\n## 설치\n\n```bash\npip install Pillow\n```\n\n## 한 번에 리사이즈 + 워터마크 스크립트 (`resize_watermark.py`)\n\n```python\nfrom pathlib import Path\nfrom PIL import Image, ImageDraw, ImageFont\n\nSRC = Path(\"in\")        # 원본 이미지 폴더\nDST = Path(\"out\")       # 결과 폴더\nMAX_W, MAX_H = 1200, 1200\nMARK = \"@오토머니노트\"\n\ndef fit(img):\n    img.thumbnail((MAX_W, MAX_H))          # 비율 유지, 이보다 크면만 축소\n    return img\n\ndef mark(img):\n    d = ImageDraw.Draw(img, \"RGBA\")\n    font = ImageFont.load_default(size=max(14, img.width // 40))\n    w = d.textlength(MARK, font=font)\n    x, y = img.width - w - 16, img.height - 28\n    d.rectangle([x - 8, y - 4, x + w + 8, y + 22], fill=(0, 0, 0, 90))\n    d.text((x, y), MARK, font=font, fill=(255, 255, 255, 230))\n    return img\n\ndef convert(src: Path, dst: Path):\n    with Image.open(src) as im:\n        im = im.convert(\"RGB\")\n        im = fit(im)\n        im = mark(im)\n        dst.parent.mkdir(parents=True, exist_ok=True)\n        im.save(dst, \"JPEG\", quality=86, optimize=True)\n\ndef main():\n    files = [p for p in SRC.rglob(\"*\") if p.suffix.lower() in {\".jpg\", \".jpeg\", \".png\", \".webp\"}]\n    for p in files:\n        out = DST / p.relative_to(SRC).with_suffix(\".jpg\")\n        convert(p, out)\n        print(\"saved\", out)\n    print(\"done:\", len(files))\n\nif __name__ == \"__main__\":\n    main()\n```\n\n## 자주 하는 실수\n- **`ImageOps.exif_transpose(im)`**를 안 하면 휴대폰 세로 사진이 눕거나 EXIF가 남아요. 필요 없으면 저장 전에 `exif`를 지우세요.\n- 원본을 덮어쓰지 마세요. 꼭 `in/` → `out/`으로 따로 저장해요.\n- 워터마크가 작은 사진에서 너무 커지지 않게 `img.width // 40` 같은 비율로 잡아요.\n\n⭐ 별점: ★★★★☆\n후기: 100장 기준 20초 안에 끝났어요. 다만 한글이 깨지는 환경이면 폰트 경로를 지정해 주셔야 해요.\n",
+   "labels": [
+    {
+     "name": "python-script"
+    }
+   ],
+   "category": {
+    "slug": "ai-코드-툴"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:31Z",
+   "reactions": {
+    "total_count": 2,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 0
+   }
+  },
+  {
+   "number": 5,
+   "title": "[1인 개발] 무료 앱 가림쏙·쿠폰쏙을 원스토어에 올리기까지 — 실제 타임라인과 반려 기록",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/5",
+   "body": "\"앱 하나 출시\"가 실제로 어디까지 걸리고, 어디서 반려되는지 시간순으로 그대로 적어 둡니다. (앱 이름·내용은 무료 앱 **가림쏙**·**쿠폰쏙** 기준)\n\n## 실제 타임라인\n- **1일차 밤**: 아이디어 정리 → 프로토타입(웹)으로 기능 검증. 샘플 데이터로 먼저 써 보기.\n- **2일차**: 안드로이드 패키지(`WebView + Kotlin`) 빌드, 스모크 테스트 41/41 통과.\n- **3일차 새벽**: 원스토어 개발자 가입(무료) → 상품 등록 → 검증요청 제출.\n- **3일차 오후**: 첫 승인·**판매중**. 첫 설치까지 반나절.\n- **이후**: 사용자 피드백으로 1.1.1·1.1.2·1.1.3 업데이트 → 반려 1회 → 수정 후 재승인.\n\n## 반려된 실제 사유\n- `개인의 이익을 위한 기부 서비스 허용 불가 - 개발자 응원하기`\n- 쉽게 말해 **\"후원해 주세요 / 기부 링크\"는 심사에서 반려**될 수 있어요. 무료 앱이면 후원 메뉴는 빼는 게 빠릅니다.\n- 수정 후 재제출 → 다음 날 승인까지 1일이 걸렸어요.\n\n## 출시 전에 미리 챙길 것 (체크리스트)\n- [ ] 개인정보처리방침 공개 URL (블로그 페이지로 무료로 가능)\n- [ ] 스토어 이미지: 720×1280 스크린샷 4~5장 + 대표 그래픽 1024×578\n- [ ] **인터넷 권한 없이** 동작하는 앱이면 그 사실을 상품 설명에 크게 쓰기 (심사에도 유리, 사용자도 안심)\n- [ ] 업데이트 때는 서명 키를 절대 잃지 않기 (잃으면 업데이트 불가)\n- [ ] 등급(IARC) 설문 미리 끝내기\n\n## 솔직한 단점\n- 원스토어는 무료·개인 개발자도 올리기 쉽지만, **검색 유입은 쇼츠·블로그 링크가 더 큽니다**. 앱만 올려 놓으면 설치 0건인 경우가 많아요.\n- 첫 버전에 기능을 너무 많이 넣지 말고, \"한 가지 기능\"이 확실한 쪽이 승인도, 피드백도 빠릅니다.\n\n⭐ 별점: ★★★★★\n후기: 절차만 알면 무료로 하루 만에 출시 가능해요. 후원 메뉴만 안 넣으면 반려도 거의 없습니다.\n",
+   "labels": [
+    {
+     "name": "indie-launch"
+    }
+   ],
+   "category": {
+    "slug": "일-수익-콘텐츠"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:33Z",
+   "reactions": {
+    "total_count": 3,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 1
+   }
+  },
+  {
+   "number": 6,
+   "title": "[절세·연말정산] 카드공제·월세 세액공제 — 헷갈렸던 기준 3가지 정리",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/6",
+   "body": "연말정산 시즌마다 헷갈리는 것만 모아 정리했어요. **기준·한도는 해마다 바뀌니 꼭 국세청·홈택스 공지를 마지막에 확인하세요.**\n\n## 1) 카드 공제: \"쓴 금액\"이 아니라 \"공제 대상 금액\"\n- 총급여의 일정 비율(초과분)부터 공제가 시작돼요. 이 기준을 넘겨 쓴 금액만 계산합니다.\n- **체크카드·현금영수증은 신용카드보다 공제율이 높아요.** (신용 15% / 체크·현금 30% 수준, 한도는 따로)\n- 가장 많이 하는 실수: 연말에 몰아서 쓰기. **연중 고르게** 쓰는 게 유리해요.\n- 전통시장·대중교통·문화비는 추가 공제가 있어요.\n\n## 2) 월세 세액공제: \"계약자·이체자\"가 다르면 못 받는 경우\n- 요건: 총급여 기준 이하, **무주택 세대주**, 전입신고 완료.\n- 받는 사람 이름 = 계약자 이름 = 실제 이체 계좌 예금주로 맞추세요.\n- 현금으로 냈다면 **현금영수증**을 매달 받아 두세요.\n- 제외되는 집: 보증금·월세 합이 기준을 넘는 고가 주택은 대상에서 빠져요.\n\n## 3) 놓치기 쉬운 공제 3가지\n- **개인연금저장소(연금저축·IRP)**: 납입한 달이 아니라 **그 해 납입 총액**으로 계산돼요.\n- **기부금·기부월정액**: 자동이체 영수증이 없으면 못 챙기는 경우가 많아요.\n- **산후조리원·안경·의료비**: 카드 명세서만 있고 영수증이 없으면 그대로 버려지니 연말에 한 번에 모아 두세요.\n\n## 오늘 해볼 것\n1. 홈택스 **월세 현금영수증** 등록 여부 확인\n2. 연금저축 **연 납입액** 12월 안에 채우기 (연말 입금은 이체 지연 주의)\n3. 카드 명세서에서 **의료·교통·문화** 항목만 따로 뽑아 메모\n\n⭐ 별점: ★★★★★\n후기: 월세 이체자를 계약자와 다르게 써서 한 해를 날린 분들이 정말 많아요. 지금 한 번만 확인해 보세요.\n",
+   "labels": [
+    {
+     "name": "tax"
+    }
+   ],
+   "category": {
+    "slug": "생활-금융-정보"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:36Z",
+   "reactions": {
+    "total_count": 2,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 0
+   }
+  },
+  {
+   "number": 7,
+   "title": "[자동차·이동] 겨울철 차량 방전·블랙아이스 — 출근 전 1분 체크리스트",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/7",
+   "body": "겨울 아침, 차가 안 시동이 걸리거나 미끄러운 길에서 사고가 나는 건 대부분 **출근 전 1분**을 안 써서예요.\n\n## 출근 전 1분 체크리스트\n- [ ] **배터리**: 시동 걸기 전 라이트·히터 OFF. 시동이 평소보다 오래 걸리면 배터리 점검 시기.\n- [ ] **부동액·워셔액**: 워셔액은 `-30℃`용인지 확인. 물을 섞으면 뒤에서 얼어 터져요.\n- [ ] **타이어 공기압**: 기온이 10℃ 떨어지면 공기압도 대략 0.1bar 내려요. 겨울엔 10~20kPa 더 넣는 경우가 많아요.\n- [ ] **앞유리 성에**: 따뜻한 물은 금지(유리 균열). 스크레이퍼 or 에어컨+워셔액으로.\n- [ ] **블랙아이스**: 교량·터널 출입구·그늘진 커브는 무조건 감속.\n\n## 블랙아이스에서 절대 하지 말 것 3가지\n1. **급브레이크** — ABS가 있어도 미끄러워요. 앞차와 거리를 2배 이상.\n2. **급핸들** — 미끄러지면 핸들을 크게 꺾지 말고 반대 방향으로 천천히.\n3. **고단 기어·고RPM** — 눈길·빙판에선 저단으로 부드럽게 출발.\n\n## 배터리 방전 예방\n- 3년 이상 쓴 배터리는 겨울 전 **전압 점검** 한 번.\n- 차를 2주 이상 세워 둘 땐 주 1회 20분 이상 주행.\n- 시동 실패가 잦으면 점프스타터를 트렁크에 두세요. (방전 후 시동 걸면 30분 이상 달려 충전)\n\n⭐ 별점: ★★★★☆\n후기: 체크리스트 5개만 매일 아침 해도 겨울 고생이 절반은 줄어요. 가장 효과 큰 건 공기압과 블랙아이스 감속이었어요.\n",
+   "labels": [
+    {
+     "name": "car-mobility"
+    }
+   ],
+   "category": {
+    "slug": "생활-금융-정보"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:37Z",
+   "reactions": {
+    "total_count": 2,
+    "+1": 1,
+    "heart": 0,
+    "rocket": 1
+   }
+  },
+  {
+   "number": 8,
+   "title": "[가성비·꿀템] 겨울 가전·꿀템 고를 때 실패 덜하는 4가지 기준",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/8",
+   "body": "겨울 꿀템은 \"좋아 보여서\" 사면 대부분 창고행이에요. 제습기·가습기·전기요·온열방석처럼 **겨울에 갑자기 검색량이 몰리는 제품**일수록 실패가 많습니다.\n\n## 실패 덜하는 4가지 기준\n1. **소음**: 침실에 쓸 거면 제습기·가습기는 `수면 모드`와 소음(dB)이 있는지. 없으면 첫날부터 후회해요.\n2. **전기요·온열방석은 \"안전 인증\" 먼저**: KC 인증, 온도 조절(low/high), 자동 꺼짐 타이머가 있는지.\n3. **소모품·관리**: 가습기는 물통 세척이 쉬워야 곰팡이가 안 생겨요. 분리되는지 사진으로 확인.\n4. **크기·무게**: 문풍지·제습기는 실제 치수(cm)와 방 면적을 맞춰야 해요. 리뷰 수만 보고 크기를 안 보면 옵니다.\n\n## 옵션 비교 표 (사기 전에 메모)\n\n| 기준 | 꼭 봐야 할 값 | 애매하면 |\n| --- | --- | --- |\n| 제습기 | 하루 제습량(L), 소음 dB | 평수보다 제습량 우선 |\n| 가습기 | 물통 용량, 세척 분리 여부 | 초음파식은 물때 확인 |\n| 전기요 | KC 인증, 자동 꺼짐, 온도 단계 | 싼 무명은 피하기 |\n| 문풍지 | 창틀 두께(cm), 접착 방식 | 2~3가지 종류로 테스트 |\n\n## 리뷰 읽는 법\n- **별점 평균보다 \"1점 리뷰\"**를 먼저 보세요. 고장·소음·냄새가 반복되는지가 핵심.\n- 후기에 사진이 있는 것 중 **2~3주 이상 쓴 글**이 진짜 정보예요.\n\n⭐ 별점: ★★★★☆\n후기: 기준 4개만 챙겨도 쓸모없는 가전을 사는 일이 거의 없어요. 특히 소음 dB는 꼭 보세요.\n",
+   "labels": [
+    {
+     "name": "value-items"
+    }
+   ],
+   "category": {
+    "slug": "생활-금융-정보"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:39Z",
+   "reactions": {
+    "total_count": 1,
+    "+1": 1,
+    "heart": 0,
+    "rocket": 0
+   }
+  },
+  {
+   "number": 9,
+   "title": "[가림쏙] 신분증 사진 보낼 때 꼭 하는 3가지 — v1.0.0 써보고 남기는 찐 후기",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/9",
+   "body": "무료 앱 **가림쏙(GarimSsok)** — 신분증·서류 사진에서 주민번호·얼굴·QR을 **기기 안에서만** 가리고, 투명 도장·손서명·워터마크·PDF 묶음까지 만드는 앱이에요. 원스토어에서 받을 수 있습니다.\n\n## 신분증 사진 보낼 때 꼭 하는 3가지\n1. **인터넷 권한이 없는 앱으로 가리기** — 가림쏙은 `INTERNET` 권한 자체가 없어서 사진이 서버로 나갈 수 없어요.\n2. **자동 가림 + 직접 가림 한 번 더 확인** — 주민번호 뒷자리·얼굴·QR을 자동으로 가려 주지만, 주소 등 추가로 가릴 곳은 손가락으로 드래그해 더 가리세요.\n3. **제출용 워터마크** — \"대출 심사 제출용\" 같은 프리셋과 사본번호를 넣고 저장하세요. 저장할 때 EXIF(촬영 위치·기기 정보)도 제거됩니다.\n\n## 써보고 좋았던 점\n- 흰 종이에 찍은 도장을 카메라로 찍으면 **배경을 투명하게 누끼** 떠서 계약서 (인) 자리에 바로 찍을 수 있어요.\n- 신분증·등본·계약서를 모아 **PDF 하나로 묶기**가 됩니다.\n- 다크 모드가 예쁘고, 자동 가림이 빠르고 정확했어요.\n\n## 아쉬웠던 점 / 참고\n- 64비트 ARM(`arm64-v8a`) 기기 전용이라 아주 오래된 32비트 기기는 설치가 안 될 수 있어요.\n- 모든 편집은 **본인 서류·본인 서명 목적**으로만 쓰세요. 타인의 인장·문서 도용은 위법입니다.\n\n## 받기\n- 원스토어: https://m.onestore.co.kr/v2/ko-kr/app/0001015429\n- 사용법 영상(30초): https://www.youtube.com/watch?v=Z0ZsrEVe_AY\n\n⭐ 별점: ★★★★★\n후기: 신분증 보낼 때마다 어플 찾아 헤매던 게 제일 편해졌어요. 인터넷 권한 0개가 진짜 안심됩니다.\n",
+   "labels": [
+    {
+     "name": "app-feedback"
+    }
+   ],
+   "category": {
+    "slug": "앱-건의-q-a"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:41Z",
+   "reactions": {
+    "total_count": 3,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 1
+   }
+  },
+  {
+   "number": 10,
+   "title": "[쿠폰쏙] 사진첩 기프티콘 자동 찾기 써본 후기 + 만료 알림 정리 팁",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/10",
+   "body": "무료 앱 **쿠폰쏙(CouponSsok)** — 흩어진 기프티콘·영수증·예약 티켓 캡처를 한곳에 모아 두면 바코드·유효기간·금액을 **자동으로 읽어** 정리하고, 만료가 가까운 순서로 보여 주는 앱이에요.\n\n## 사진첩 자동 찾기 써본 후기\n- 홈의 **[🔍 사진첩에서 자동 찾기]** 한 번으로 최근 사진에서 기프티콘·쿠폰·영수증·티켓만 골라 카드로 보여 줘요.\n- 지도·내비·설정 캡처처럼 쿠폰이 아닌 화면은 걸러지고, 이미 담은 항목은 중복으로 담지 않아요.\n- 영수증(카드 매출전표)은 기프티콘으로 잘못 담지 않게 구분돼요.\n\n## 만료 알림 정리 팁\n1. 새 캡처가 생기면 **\"새 캡처 자동 감지 알림\"**을 켜 두세요. 확인 누르면 발견된 항목이 바로 열립니다.\n2. 만료일을 적어 두면 **D-7, D-3, 오늘**처럼 남은 날짜를 보여 주고, 이번 주 만료 건수를 맨 위에서 알려 줘요.\n3. 매장에서 꺼내 볼 땐 항목을 눌러 큰 화면 + 밝기 최대 + **두 손가락으로 최대 600% 확대**.\n4. 쓴 항목은 **[사용 완료]**로 옮겨 두면 사용 완료한 것만 모아서 정리할 수 있어요.\n5. 사진은 기기 안에만 저장되고, **인터넷 권한이 없어** 외부로 나가지 않아요. 회원가입·로그인도 없습니다.\n\n## 아쉬운 점\n- 삭제하면 보관한 내용도 같이 지워지니, 중요한 기프티콘은 원본 사진이 남아 있는지 확인하세요.\n- 해외 영수증·기프트카드도 되지만, 나라별 표기가 조금 다른 경우 이름 칸을 한 번 손봐야 할 수 있어요.\n\n## 받기\n- 원스토어: https://m.onestore.co.kr/v2/ko-kr/app/0001014998\n\n⭐ 별점: ★★★★★\n후기: 사진첩에 묻혀 있던 기프티콘 12장을 1분 만에 찾아서 만료 알림까지 걸어 둔 게 제일 좋았어요.\n",
+   "labels": [
+    {
+     "name": "app-feedback"
+    }
+   ],
+   "category": {
+    "slug": "앱-건의-q-a"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:43Z",
+   "reactions": {
+    "total_count": 2,
+    "+1": 1,
+    "heart": 1,
+    "rocket": 0
+   }
+  },
+  {
+   "number": 11,
+   "title": "[자유 수다] 24개 게시판, 어디에 뭘 쓰면 좋을까요? (카테고리 가이드)",
+   "html_url": "https://github.com/mindplus2/automoneynote/discussions/11",
+   "body": "오토머니노트에는 **24개 게시판**이 있어요. 카테고리별로 어떤 글을 올리면 좋은지 간단히 정리합니다.\n\n## 🤖 AI · 코드 · 툴\n- AI 프롬프트 공유 · 자동화·봇 코드 · 파이썬·스크립트 · 웹·앱 개발 팁 · 노코드·무료 툴 · 오류 해결·디버깅\n\n## 💰 일 · 수익 · 콘텐츠\n- 1인 개발·출시기 · 블로그·SEO · 쇼츠·영상 제작 · 쇼핑몰·위탁·유통 · 전자책·글쓰기 · 직장·이직·프리랜서\n\n## 🏠 생활 · 금융 · 정보\n- 절세·연말정산 · 정부지원금·청년정책 · 재테크·가계부 · 자동차·이동 · 자취·살림 꿀팁 · 가성비·꿀템\n\n## 🎨 취미 · 일상 · 배움\n- 독서·공부법 · 건강·운동 · 여행·맛집 · 반려동물·식물 · 자유 수다·일상 · 앱 건의·피드백\n\n## 글 쓰는 법\n1. 글 제목 맨 앞에 `[카테고리]`를 붙여요. 예: `[절세·연말정산] ...`\n2. 본문에 별점과 한줄 후기를 꼭 적어요.\n   ```\n   ⭐ 별점: ★★★★☆\n   후기: 한 줄 솔직하게\n   ```\n3. 광고·제휴 링크에는 대가성 문구를 함께!\n\n⭐ 별점: ★★★★★\n후기: 어디에 쓸지 고민될 땐 자유 수다·일상에 편하게 남겨 주세요. 그에 맞는 게시판으로 안내해 드릴게요.\n",
+   "labels": [
+    {
+     "name": "daily-talk"
+    }
+   ],
+   "category": {
+    "slug": "자유-정보-공유"
+   },
+   "comments": 0,
+   "created_at": "2026-12-21T19:26:45Z",
+   "reactions": {
+    "total_count": 1,
+    "+1": 1,
+    "heart": 0,
+    "rocket": 0
+   }
+  }
+ ]
+}
