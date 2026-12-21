@@ -4,6 +4,7 @@
 
 - 🌐 라이브: **https://mindplus2.github.io/automoneynote/**
 - 💬 정보·AI·코드 공유실: https://github.com/mindplus2/automoneynote/discussions
+- 🧵 스레드(Threads): https://www.threads.com/@automoney.note
 - 📮 문의: mindplus2@gmail.com
 
 ## 구성
