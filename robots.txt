@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mindplus2.github.io/automoneynote/sitemap.xml
