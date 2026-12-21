@@ -251,12 +251,20 @@
     if (re) re.textContent = (t.reactions != null ? t.reactions : '–') + '회';
   }
 
-  /* ---------- Giscus ---------- */
+  /* ---------- Giscus ----------
+     giscus client.js는 문서에서 첫 번째 `.giscus` 엘리먼트를 찾아 그 안에 iframe을 넣습니다.
+     (여러 위젯을 동시에 쓸 때 서로 덮어쓰지 않도록, 지금 마운트하는 컨테이너 밖의
+     `.giscus` 클래스는 잠시 떼어 둡니다.) */
+  function detachOtherGiscus(container) {
+    $$('.giscus').forEach(el => {
+      if (!container.contains(el)) el.classList.remove('giscus');
+    });
+  }
+
   function mountGiscus(container, term) {
     if (!container) return;
     container.innerHTML = '';
-    const wrap = document.createElement('div');
-    wrap.className = 'giscus';
+    detachOtherGiscus(container);
     const attrs = {
       'data-repo': `${REPO.owner}/${REPO.name}`,
       'data-repo-id': REPO.repoId,
@@ -272,8 +280,6 @@
       'data-lang': 'ko',
       'data-loading': 'lazy'
     };
-    Object.keys(attrs).forEach(k => wrap.setAttribute(k, attrs[k]));
-    container.appendChild(wrap);
     const s = document.createElement('script');
     s.src = 'https://giscus.app/client.js';
     s.async = true;
