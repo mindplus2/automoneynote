@@ -88697,16 +88697,21 @@ void main() {
   vec3 acc = center;
   float wsum = 1.0;
   float rot = ign(gl_FragCoord.xy) * 6.2831853;
+  // 표본 반경 = 이 픽셀 자신의 CoC 반경(px). 예전에는 항상 최대 반경(uMaxBlur)에
+  // 24표본을 뿌리고 가중치로 걸러서, 흐림이 약한 픽셀(원경 초입)은 실효 표본이 1~2개뿐이라
+  // 얇은 블라인드 줄 같은 고대비 미세 디테일에서 잔무늬 노이즈가 생겼다.
+  // 자신의 CoC 반경에 맞춰 뿌리면 은은한 흐림도 표본이 고르게 퍼져 깔끔하게 뭉개진다.
+  float rad = max(cc * maxR, 1.0);
   for (int i = 0; i < 24; i++) {
     if (i >= uSamples) break;
     float fi = float(i) + 0.5;
     float rr = sqrt(fi / float(uSamples));
     float a = fi * 2.39996323 + rot;       // golden-angle 나선 — 밴딩 최소화
-    vec2 off = vec2(cos(a), sin(a)) * rr * maxR;
+    vec2 off = vec2(cos(a), sin(a)) * rr * rad;
     vec2 tuv = uv + off * uTexel;
     float sd = viewDist(texture2D(tDepth, tuv).x);
     float sc = cocOf(sd, uv.y) * maxR;      // 그 샘플이 퍼지는 반경(px)
-    float d = rr * maxR;                   // 중심에서 샘플까지 거리(px)
+    float d = rr * rad;                    // 중심에서 샘플까지 거리(px)
     float w = clamp((sc - d) / max(sc * 0.5, 0.5), 0.0, 1.0);
     if (w > 0.0) {
       acc += texture2D(tColor, tuv).rgb * w;
@@ -89280,6 +89285,19 @@ function getPreset() {
   return { fov: 32, pos: new THREE.Vector3(0.72, 2.42, 12.8), target: new THREE.Vector3(-0.85, 0.98, -3.55) };
 }
 
+// 4차: 카메라 안전 경계 — 바닥(y>=0.32)·방 벽 밖으로 절대 뚫지 않는다.
+// tick(매 프레임)과 controls 'change'(드래그·휠 직후) 양쪽에서 적용.
+const CAM_BOUNDS = { x: 6.15, zMin: -6.2, zMax: 17.3, yMin: 0.32, yMax: 3.35 };
+function clampCameraToRoom() {
+  if (!controls) return;
+  const p = camera.position;
+  const beforeY = p.y;
+  p.x = Math.max(-CAM_BOUNDS.x, Math.min(CAM_BOUNDS.x, p.x));
+  p.z = Math.max(CAM_BOUNDS.zMin, Math.min(CAM_BOUNDS.zMax, p.z));
+  p.y = Math.max(CAM_BOUNDS.yMin, Math.min(CAM_BOUNDS.yMax, p.y));
+  if (p.y !== beforeY) camera.lookAt(controls.target);   // 높이를 되돌렸으면 시선은 타깃을 유지
+}
+
 let controls = null;
 if (!TOP_MODE) {
   controls = new OrbitControls(camera, canvas);
@@ -89289,9 +89307,12 @@ if (!TOP_MODE) {
   controls.rotateSpeed = 0.45;
   controls.zoomSpeed = 0.55;
   controls.minPolarAngle = 0.50;
-  controls.maxPolarAngle = 1.55;
-  controls.minAzimuthAngle = -0.85;
-  controls.maxAzimuthAngle = 1.05;
+  // 4차: 천장 간접조명(코브 LED)과 공간 전체를 올려다볼 수 있게 상한을 1.55 → 1.95(수평선 위 약 22°)
+  controls.maxPolarAngle = 1.95;
+  // 좌우 회전 여유도 살짝 확장(방 벽 클램프 안에서만)
+  controls.minAzimuthAngle = -1.00;
+  controls.maxAzimuthAngle = 1.20;
+  controls.addEventListener('change', () => clampCameraToRoom());
 }
 
 function applyPreset() {
@@ -89526,11 +89547,9 @@ function tick(now) {
   processHover();
   if (controls && !tween.active && controls.enabled) {
     controls.update();
-    // keep the camera inside the room envelope
-    camera.position.x = Math.max(-6.15, Math.min(6.15, camera.position.x));
-    camera.position.z = Math.max(-6.2, Math.min(17.3, camera.position.z));
-    camera.position.y = Math.max(0.55, Math.min(3.35, camera.position.y));
   }
+  // keep the camera inside the room envelope (바닥 아래 y<0.32 금지 포함)
+  if (!tween.active) clampCameraToRoom();
   // gentle ring pulse
   if (selectedId) {
     const g = world.ringGroups.find((r) => r.userData.seatId === selectedId);
