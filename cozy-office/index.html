@@ -88624,15 +88624,15 @@ const { FXAAShader } = __cozy_require__('vendor/jsm/shaders/FXAAShader.js');
 // 낮/밤 그레이딩 프리셋 — "따뜻한 하이라이트 · 살짝 쿨한 그림자 · 은은한 비네트/그레인"
  const FX_GRADES = {
   day: {
-    bloomStrength: 0.25, bloomThreshold: 1.12, bloomKnee: 0.40,
-    contrast: 1.055, saturation: 1.14, warm: 0.85, cool: 0.42, lift: 0.006,
-    vignette: 0.20, grain: 0.006,
-    highlightTint: [1.040, 0.998, 0.940], shadowTint: [-0.010, 0.002, 0.022],
+    bloomStrength: 0.27, bloomThreshold: 1.12, bloomKnee: 0.40,
+    contrast: 1.07, saturation: 1.17, warm: 0.95, cool: 0.50, lift: 0.004,
+    vignette: 0.24, grain: 0.006,
+    highlightTint: [1.045, 0.998, 0.935], shadowTint: [-0.010, 0.002, 0.022],
   },
   night: {
     bloomStrength: 0.36, bloomThreshold: 0.78, bloomKnee: 0.40,
-    contrast: 1.07, saturation: 1.15, warm: 0.95, cool: 0.70, lift: 0.002,
-    vignette: 0.36, grain: 0.012,
+    contrast: 1.075, saturation: 1.17, warm: 0.95, cool: 0.70, lift: 0.002,
+    vignette: 0.38, grain: 0.012,
     highlightTint: [1.050, 0.985, 0.900], shadowTint: [-0.008, 0.002, 0.030],
   },
 };
@@ -88640,8 +88640,8 @@ const { FXAAShader } = __cozy_require__('vendor/jsm/shaders/FXAAShader.js');
 // DOF 초점 파라미터 (초점 거리 대비 비율)
 const DOF_PARAMS = {
   nearStart: 0.64, nearEnd: 0.28,
-  farStart: 1.13, farEnd: 1.58,
-  nearWeight: 0.90, farWeight: 0.88,
+  farStart: 1.095, farEnd: 1.50,
+  nearWeight: 0.95, farWeight: 0.95,
   maxBlurNorm: 0.0120,   // 화면 세로 높이 대비 최대 블러 반경(px = norm * H)
 };
 
