@@ -82129,9 +82129,21 @@ const { mulberry32, texFromCanvas, makePlaqueCanvas, makeRingGlowCanvas } = __co
 };
 
 const PI = Math.PI;
-const rbox = (w, h, d, r = 0.01) => new RoundedBoxGeometry(w, h, d, 1, Math.max(0.001, Math.min(r, Math.min(w, h, d) / 2 - 0.0008)));
+// v4: rounded boxes default to 2 arc segments (thin/small trims pass seg 1, hero cushions seg 3)
+const rbox = (w, h, d, r = 0.012, seg = 2) => new RoundedBoxGeometry(w, h, d, seg, Math.max(0.001, Math.min(r, Math.min(w, h, d) / 2 - 0.0008)));
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const cyl = (rt, rb, h, seg = 18) => new THREE.CylinderGeometry(rt, rb, h, seg);
+const cyl = (rt, rb, h, seg = 28) => new THREE.CylinderGeometry(rt, rb, h, seg);
+// v4: beveled disc — lathed rim (rounded top/bottom edge) + planar caps so the wood/stone UVs stay clean
+function discGeo(radius, height, bevel = 0.008, seg = 40, arcSeg = 3) {
+  const hb = Math.max(0.0004, Math.min(bevel, height / 2 - 0.0004)), r0 = radius - hb, hh = height / 2;
+  const prof = [];
+  for (let i = 0; i <= arcSeg; i++) { const a = -PI / 2 + (i / arcSeg) * (PI / 2); prof.push(new THREE.Vector2(r0 + Math.cos(a) * hb, -hh + hb + Math.sin(a) * hb)); }
+  for (let i = 0; i <= arcSeg; i++) { const a = (i / arcSeg) * (PI / 2); prof.push(new THREE.Vector2(r0 + Math.cos(a) * hb, hh - hb + Math.sin(a) * hb)); }
+  const rim = new THREE.LatheGeometry(prof, seg);
+  const top = new THREE.CircleGeometry(r0, seg); top.rotateX(-PI / 2); top.translate(0, hh, 0);
+  const bot = new THREE.CircleGeometry(r0, seg); bot.rotateX(PI / 2); bot.translate(0, -hh, 0);
+  return mergeGeometries([rim, top, bot], false);
+}
 
 class Builder {
   constructor() { this.buckets = new Map(); }
@@ -82159,7 +82171,7 @@ class Builder {
     const v1 = p1.clone(), v2 = p2.clone();
     if (o.parent) { v1.applyMatrix4(o.parent); v2.applyMatrix4(o.parent); }
     const dir = v2.clone().sub(v1); const len = dir.length(); dir.normalize();
-    const geo = new THREE.CylinderGeometry(rTop, rBot, len, o.seg || 10);
+    const geo = new THREE.CylinderGeometry(rTop, rBot, len, o.seg || 12);
     const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     const mid = v1.clone().add(v2).multiplyScalar(0.5);
     this.add(key, geo, { x: mid.x, y: mid.y, z: mid.z, quat });
@@ -82365,11 +82377,11 @@ function registerSeatBuckets(b, mats) {
       new THREE.Vector2(0.22, 0), new THREE.Vector2(0.27, 0.02), new THREE.Vector2(0.31, 0.30),
       new THREE.Vector2(0.325, 0.44), new THREE.Vector2(0.30, 0.46), new THREE.Vector2(0.285, 0.46),
       new THREE.Vector2(0.29, 0.44), new THREE.Vector2(0.26, 0.20),
-    ], 26);
+    ], 36);
     b.add('ceramic', potGeo, { x: px, y: 0, z: pz });
-    b.add('darkPlastic', new THREE.CircleGeometry(0.28, 20), { x: px, y: potH - 0.035, z: pz, rx: -PI / 2 });
+    b.add('darkPlastic', new THREE.CircleGeometry(0.28, 32), { x: px, y: potH - 0.035, z: pz, rx: -PI / 2 });
     // pot rim shadow ring
-    b.add('bronze', new THREE.TorusGeometry(0.303, 0.012, 6, 26), { x: px, y: 0.455, z: pz, rx: PI / 2 });
+    b.add('bronze', new THREE.TorusGeometry(0.303, 0.012, 10, 40), { x: px, y: 0.455, z: pz, rx: PI / 2 });
 
     const clusters = [{ x: 0, y: h * 0.93, z: 0, r: 0.27 }];
     for (let i = 0; i < 6; i++) {
@@ -82388,13 +82400,13 @@ function registerSeatBuckets(b, mats) {
     const p0 = new THREE.Vector3(px, potH - 0.04, pz);
     const p1 = new THREE.Vector3(px + lean, h * 0.46, pz + lean2);
     const p2 = new THREE.Vector3(px + lean * 1.3, h * 0.78, pz + lean2 * 1.2 + 0.02);
-    b.addBetween('trunk', 0.030, 0.042, p0, p1, { seg: 10 });
-    b.addBetween('trunk', 0.016, 0.030, p1, p2, { seg: 10 });
+    b.addBetween('trunk', 0.030, 0.042, p0, p1, { seg: 14 });
+    b.addBetween('trunk', 0.016, 0.030, p1, p2, { seg: 14 });
     for (const c of clusters) {
       const cw = new THREE.Vector3(px + c.x, c.y, pz + c.z);
       const tt = Math.min(1, c.y / h * 1.05);
       const from = p1.clone().lerp(p2, Math.max(0, (tt - 0.46) / 0.32));
-      if (Math.abs(c.x) + Math.abs(c.z) > 0.15) b.addBetween('trunk', 0.007, 0.015, from, cw.clone(), { seg: 7 });
+      if (Math.abs(c.x) + Math.abs(c.z) > 0.15) b.addBetween('trunk', 0.007, 0.015, from, cw.clone(), { seg: 9 });
     }
     // foliage — denser, slightly smaller leaves than 2차
     const leaves = [];
@@ -82495,13 +82507,13 @@ function buildFeatureWall(b, mats) {
   b.add('coveStrip', box(w - 0.14, 0.018, 0.02), { x: cx, y: yTop - 0.062, z: -6.628 });
   b.add('wash', new THREE.PlaneGeometry(w - 0.10, 0.92), { x: cx, y: yTop - 0.07 - 0.46, z: -6.626 });
 
-  // framed tonal art on the slats
+  // framed tonal art on the slats — v4: rounded gold frame mouldings
   const frame = (fx, fy, fw, fh, artKey, texAspect) => {
     const ft = 0.036, fd = 0.05, fz = -6.612;
-    b.add('gold', box(fw, ft, fd), { x: fx, y: fy + fh / 2 - ft / 2, z: fz });
-    b.add('gold', box(fw, ft, fd), { x: fx, y: fy - fh / 2 + ft / 2, z: fz });
-    b.add('gold', box(ft, fh - ft * 2, fd), { x: fx - fw / 2 + ft / 2, y: fy, z: fz });
-    b.add('gold', box(ft, fh - ft * 2, fd), { x: fx + fw / 2 - ft / 2, y: fy, z: fz });
+    b.add('gold', rbox(fw, ft, fd, 0.010, 2), { x: fx, y: fy + fh / 2 - ft / 2, z: fz });
+    b.add('gold', rbox(fw, ft, fd, 0.010, 2), { x: fx, y: fy - fh / 2 + ft / 2, z: fz });
+    b.add('gold', rbox(ft, fh - ft * 2, fd, 0.010, 2), { x: fx - fw / 2 + ft / 2, y: fy, z: fz });
+    b.add('gold', rbox(ft, fh - ft * 2, fd, 0.010, 2), { x: fx + fw / 2 - ft / 2, y: fy, z: fz });
     // mat + art plane
     const mw = fw - ft * 2, mh = fh - ft * 2;
     b.add('paper', new THREE.PlaneGeometry(mw, mh), { x: fx, y: fy, z: fz + 0.006 });
@@ -82513,9 +82525,9 @@ function buildFeatureWall(b, mats) {
   frame(2.86, 2.06, 0.90, 1.16, 'art0', 512 / 680);   // main piece
   frame(1.74, 1.90, 0.54, 0.70, 'art1', 512 / 680);   // companion piece (left, partly behind the plant)
 
-  // floating bronze shelf + under-shelf LED + wash
+  // floating bronze shelf + under-shelf LED + wash (v4: rounded shelf slab)
   const sx = 3.96, sy = 2.30, swid = 1.06;
-  b.add('bronze', box(swid, 0.032, 0.25), { x: sx, y: sy, z: -6.50 });
+  b.add('bronze', rbox(swid, 0.032, 0.25, 0.012, 2), { x: sx, y: sy, z: -6.50 });
   b.add('coveStrip', box(swid - 0.10, 0.012, 0.02), { x: sx, y: sy - 0.022, z: -6.515 });
   b.add('wash', new THREE.PlaneGeometry(swid - 0.06, 0.52), { x: sx, y: sy - 0.028 - 0.26, z: -6.624 });
   // shelf objects (curated, sparse)
@@ -82524,17 +82536,17 @@ function buildFeatureWall(b, mats) {
   b.add('ceramic', new THREE.LatheGeometry([
     new THREE.Vector2(0.0, 0), new THREE.Vector2(0.052, 0), new THREE.Vector2(0.066, 0.06),
     new THREE.Vector2(0.060, 0.15), new THREE.Vector2(0.036, 0.21), new THREE.Vector2(0.040, 0.245),
-  ], 20), { x: sx - 0.36, y: topY, z: -6.50 });
+  ], 32), { x: sx - 0.36, y: topY, z: -6.50 });
   // 3 upright books
-  b.add('leather', box(0.030, 0.235, 0.165), { x: sx - 0.19, y: topY + 0.1175, z: -6.50, uv: [0.5, 0.5] });
-  b.add('paper', box(0.022, 0.215, 0.155), { x: sx - 0.163, y: topY + 0.1075, z: -6.50 });
-  b.add('leather', box(0.026, 0.225, 0.160), { x: sx - 0.138, y: topY + 0.1125, z: -6.50, uv: [0.5, 0.5] });
+  b.add('leather', rbox(0.030, 0.235, 0.165, 0.005, 1), { x: sx - 0.19, y: topY + 0.1175, z: -6.50, uv: [0.5, 0.5] });
+  b.add('paper', rbox(0.022, 0.215, 0.155, 0.004, 1), { x: sx - 0.163, y: topY + 0.1075, z: -6.50 });
+  b.add('leather', rbox(0.026, 0.225, 0.160, 0.004, 1), { x: sx - 0.138, y: topY + 0.1125, z: -6.50, uv: [0.5, 0.5] });
   // brass bowl
-  b.add('gold', new THREE.CylinderGeometry(0.085, 0.045, 0.055, 24), { x: sx + 0.07, y: topY + 0.0275, z: -6.50 });
+  b.add('gold', new THREE.CylinderGeometry(0.085, 0.045, 0.055, 32), { x: sx + 0.07, y: topY + 0.0275, z: -6.50 });
   // small bud vase
-  b.add('ceramic', new THREE.CylinderGeometry(0.024, 0.040, 0.13, 18), { x: sx + 0.29, y: topY + 0.065, z: -6.50 });
+  b.add('ceramic', new THREE.CylinderGeometry(0.024, 0.040, 0.13, 28), { x: sx + 0.29, y: topY + 0.065, z: -6.50 });
   // thin bronze picture-light bar over the main frame
-  b.add('bronze', box(0.62, 0.024, 0.06), { x: 2.86, y: 2.675, z: -6.60 });
+  b.add('bronze', rbox(0.62, 0.024, 0.06, 0.008, 2), { x: 2.86, y: 2.675, z: -6.60 });
   b.add('coveStrip', box(0.54, 0.012, 0.02), { x: 2.86, y: 2.658, z: -6.60 });
 }
 
@@ -82546,18 +82558,18 @@ function buildLounge(b) {
     const g = new THREE.PlaneGeometry(2.30, 2.22);
     b.add('rug', g, { x: cx, y: 0.009, z: cz, rx: -PI / 2, rz: 0.05, uv: [1, 1] });
   }
-  // round low table
+  // round low table — v4: lathed beveled table top + brass rim
   {
     const tx = cx + 0.1, tz = cz + 0.05;
-    b.add('wood', cyl(0.44, 0.44, 0.045, 40), { x: tx, y: 0.415, z: tz, uv: [1, 1] });
-    b.add('woodDeep', cyl(0.21, 0.24, 0.40, 32), { x: tx, y: 0.20, z: tz });
-    b.add('gold', cyl(0.445, 0.445, 0.012, 40), { x: tx, y: 0.388, z: tz });
+    b.add('wood', discGeo(0.44, 0.045, 0.013, 48), { x: tx, y: 0.415, z: tz, uv: [1, 1] });
+    b.add('woodDeep', cyl(0.21, 0.24, 0.40, 40), { x: tx, y: 0.20, z: tz });
+    b.add('gold', discGeo(0.445, 0.012, 0.0045, 48, 2), { x: tx, y: 0.388, z: tz });
     // book stack + mug
-    b.add('paper', rbox(0.22, 0.03, 0.30, 0.004), { x: tx - 0.11, y: 0.453, z: tz + 0.04, ry: 0.36 });
-    b.add('leather', rbox(0.225, 0.008, 0.305, 0.003), { x: tx - 0.11, y: 0.472, z: tz + 0.04, ry: 0.36 });
-    b.add('paper', rbox(0.19, 0.02, 0.26, 0.004), { x: tx - 0.10, y: 0.491, z: tz + 0.03, ry: 0.12 });
-    b.add('ceramic', cyl(0.045, 0.040, 0.085, 18), { x: tx + 0.16, y: 0.48, z: tz - 0.08 });
-    b.add('darkPlastic', new THREE.CircleGeometry(0.037, 16), { x: tx + 0.16, y: 0.5225, z: tz - 0.08, rx: -PI / 2 });
+    b.add('paper', rbox(0.22, 0.03, 0.30, 0.004, 1), { x: tx - 0.11, y: 0.453, z: tz + 0.04, ry: 0.36 });
+    b.add('leather', rbox(0.225, 0.008, 0.305, 0.003, 1), { x: tx - 0.11, y: 0.472, z: tz + 0.04, ry: 0.36 });
+    b.add('paper', rbox(0.19, 0.02, 0.26, 0.004, 1), { x: tx - 0.10, y: 0.491, z: tz + 0.03, ry: 0.12 });
+    b.add('ceramic', cyl(0.045, 0.040, 0.085, 28), { x: tx + 0.16, y: 0.48, z: tz - 0.08 });
+    b.add('darkPlastic', new THREE.CircleGeometry(0.037, 24), { x: tx + 0.16, y: 0.5225, z: tz - 0.08, rx: -PI / 2 });
   }
   // two cognac saddle-leather armchairs facing the table
   addArmchair(b, cx - 0.72, cz + 0.62, Math.atan2(0.82, -0.57), { pillow: false, throw: true });
@@ -82569,31 +82581,32 @@ function addArmchair(b, x, z, ry, opts = {}) {
     new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1));
   const add = (key, geo, lx = 0, ly = 0, lz = 0, o = {}) => b.add(key, geo, { ...o, x: lx, y: ly, z: lz, parent: P });
   const L = 'leather', WD = 'woodDeep';
+  // v4: cushion/arm shell surfaces get 3-segment arcs (radius 0.05~0.06), frame parts 2 segments
   // seat cushion + seat-deck front roll
-  add(L, rbox(0.62, 0.17, 0.62, 0.06), 0, 0.41, 0.03, { uv: [1, 1] });
-  add(L, rbox(0.60, 0.06, 0.10, 0.028), 0, 0.475, 0.355, { uv: [0.8, 0.6] });
+  add(L, rbox(0.62, 0.17, 0.62, 0.06, 3), 0, 0.41, 0.03, { uv: [1, 1] });
+  add(L, rbox(0.60, 0.06, 0.10, 0.028, 2), 0, 0.475, 0.355, { uv: [0.8, 0.6] });
   // base frame
-  add(WD, rbox(0.74, 0.10, 0.70, 0.03), 0, 0.29, 0.0, { uv: [0.6, 0.6] });
+  add(WD, rbox(0.74, 0.10, 0.70, 0.03, 2), 0, 0.29, 0.0, { uv: [0.6, 0.6] });
   // back cushion + shell
-  add(L, rbox(0.66, 0.52, 0.17, 0.06), 0, 0.66, -0.295, { rx: -0.16, uv: [1, 1] });
-  add(WD, rbox(0.72, 0.52, 0.05, 0.02), 0, 0.67, -0.385, { rx: -0.16 });
+  add(L, rbox(0.66, 0.52, 0.17, 0.06, 3), 0, 0.66, -0.295, { rx: -0.16, uv: [1, 1] });
+  add(WD, rbox(0.72, 0.52, 0.05, 0.02, 2), 0, 0.67, -0.385, { rx: -0.16 });
   // arms + arm-top roll
   for (const sx of [-1, 1]) {
-    add(L, rbox(0.115, 0.27, 0.74, 0.05), sx * 0.40, 0.50, 0.0, { uv: [1, 1] });
-    add(WD, rbox(0.13, 0.06, 0.78, 0.02), sx * 0.40, 0.345, 0.0);
+    add(L, rbox(0.115, 0.27, 0.74, 0.05, 3), sx * 0.40, 0.50, 0.0, { uv: [1, 1] });
+    add(WD, rbox(0.13, 0.06, 0.78, 0.02, 2), sx * 0.40, 0.345, 0.0);
   }
   // splayed walnut legs
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    add(WD, rbox(0.05, 0.26, 0.05, 0.01), sx * 0.31, 0.125, sz * 0.27 + 0.01, { rx: sz * 0.08, rz: -sx * 0.08 });
+    add(WD, rbox(0.05, 0.26, 0.05, 0.010, 1), sx * 0.31, 0.125, sz * 0.27 + 0.01, { rx: sz * 0.08, rz: -sx * 0.08 });
   }
   // cream woven lumbar pillow
   if (opts.pillow) {
-    add('fabric', rbox(0.42, 0.30, 0.13, 0.055), 0, 0.68, -0.145, { rx: -0.26, uv: [0.5, 0.36] });
+    add('fabric', rbox(0.42, 0.30, 0.13, 0.055, 3), 0, 0.68, -0.145, { rx: -0.26, uv: [0.5, 0.36] });
   }
   // folded cream throw over one arm
   if (opts.throw) {
-    add('fabric', rbox(0.16, 0.045, 0.52, 0.018), 0.405, 0.655, 0.02, { uv: [0.2, 0.55] });
-    add('fabric', rbox(0.035, 0.26, 0.50, 0.014), 0.478, 0.53, 0.02, { uv: [0.06, 0.55] });
+    add('fabric', rbox(0.16, 0.045, 0.52, 0.018, 2), 0.405, 0.655, 0.02, { uv: [0.2, 0.55] });
+    add('fabric', rbox(0.035, 0.26, 0.50, 0.014, 2), 0.478, 0.53, 0.02, { uv: [0.06, 0.55] });
   }
 }
 
@@ -82608,65 +82621,67 @@ function buildSeat(s, mats, ctx) {
   const W = s.deskW, dz = 0.76, topY = 0.75;
 
   // ---- desk ---------------------------------------------------------
-  add('wood', rbox(W, 0.06, 0.86, 0.016), 0, topY - 0.03, dz, { uv: [W * 0.72, 0.9] });
-  // 3차: champagne edge banding on the desk top (front + sides)
-  add('gold', box(W - 0.06, 0.014, 0.010), 0, topY - 0.031, dz + 0.430);
-  add('gold', box(0.010, 0.014, 0.80), -(W / 2 - 0.004), topY - 0.031, dz);
-  add('gold', box(0.010, 0.014, 0.80), (W / 2 - 0.004), topY - 0.031, dz);
+  // v4: tabletops/pedestals get a wider, 3-segment soft radius so the edges catch a soft highlight
+  add('wood', rbox(W, 0.06, 0.86, 0.022, 3), 0, topY - 0.03, dz, { uv: [W * 0.72, 0.9] });
+  // 3차: champagne edge banding on the desk top (front + sides) — v4: rounded gold trims
+  add('gold', rbox(W - 0.06, 0.014, 0.010, 0.004, 1), 0, topY - 0.031, dz + 0.430);
+  add('gold', rbox(0.010, 0.014, 0.80, 0.004, 1), -(W / 2 - 0.004), topY - 0.031, dz);
+  add('gold', rbox(0.010, 0.014, 0.80, 0.004, 1), (W / 2 - 0.004), topY - 0.031, dz);
   // gold under-frame rails
-  add('gold', box(W - 0.16, 0.034, 0.034), 0, 0.684, dz - 0.37);
-  add('gold', box(W - 0.16, 0.034, 0.034), 0, 0.684, dz + 0.37);
-  add('gold', box(0.034, 0.034, 0.71), -(W / 2 - 0.08), 0.684, dz);
-  add('gold', box(0.034, 0.034, 0.71), (W / 2 - 0.08), 0.684, dz);
+  add('gold', rbox(W - 0.16, 0.034, 0.034, 0.009, 1), 0, 0.684, dz - 0.37);
+  add('gold', rbox(W - 0.16, 0.034, 0.034, 0.009, 1), 0, 0.684, dz + 0.37);
+  add('gold', rbox(0.034, 0.034, 0.71, 0.009, 1), -(W / 2 - 0.08), 0.684, dz);
+  add('gold', rbox(0.034, 0.034, 0.71, 0.009, 1), (W / 2 - 0.08), 0.684, dz);
   // slim champagne gold legs + small brass foot caps
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    add('gold', rbox(0.042, 0.69, 0.042, 0.01), sx * (W / 2 - 0.08), 0.345, dz + sz * 0.36);
-    add('bronze', rbox(0.048, 0.022, 0.048, 0.008), sx * (W / 2 - 0.08), 0.011, dz + sz * 0.36);
+    add('gold', rbox(0.042, 0.69, 0.042, 0.014, 2), sx * (W / 2 - 0.08), 0.345, dz + sz * 0.36);
+    add('bronze', rbox(0.048, 0.022, 0.048, 0.008, 1), sx * (W / 2 - 0.08), 0.011, dz + sz * 0.36);
   }
   // modesty panel (visitor side)
-  add('wood', rbox(W - 0.22, 0.40, 0.045, 0.012), 0, 0.47, dz + 0.345, { uv: [(W - 0.22) * 0.72, 0.55] });
+  add('wood', rbox(W - 0.22, 0.40, 0.045, 0.016, 2), 0, 0.47, dz + 0.345, { uv: [(W - 0.22) * 0.72, 0.55] });
   // left pedestal block with drawers
   {
     const pw = 0.46, px = -(W / 2 - 0.34);
-    add('wood', rbox(pw, 0.69, 0.74, 0.014), px, 0.352, dz, { uv: [0.5, 0.9] });
+    add('wood', rbox(pw, 0.69, 0.74, 0.016, 2), px, 0.352, dz, { uv: [0.5, 0.9] });
     add('woodDeep', box(pw - 0.05, 0.006, 0.006), px, 0.515, dz + 0.372);
     add('woodDeep', box(pw - 0.05, 0.006, 0.006), px, 0.335, dz + 0.372);
-    add('gold', box(0.14, 0.012, 0.016), px, 0.56, dz + 0.378);
-    add('gold', box(0.14, 0.012, 0.016), px, 0.38, dz + 0.378);
+    add('gold', rbox(0.14, 0.012, 0.016, 0.005, 1), px, 0.56, dz + 0.378);
+    add('gold', rbox(0.14, 0.012, 0.016, 0.005, 1), px, 0.38, dz + 0.378);
   }
   // 3차: cable grommet (rear left of desk top)
-  add('darkPlastic', cyl(0.030, 0.030, 0.004, 18), -(W / 2 - 0.16), topY + 0.001, dz + 0.365);
+  add('darkPlastic', discGeo(0.030, 0.004, 0.0015, 24, 2), -(W / 2 - 0.16), topY + 0.001, dz + 0.365);
 
   // ---- monitors -------------------------------------------------------
+  // v4: rounded bezel body (0.008 radius, 2 seg) + rounded neck/collar/base
   const addMonitor = (mx, mdz, mw, mh) => {
     const cy = topY + 0.115 + mh / 2;
-    add('darkPlastic', rbox(mw, mh, 0.030, 0.009), mx, cy, dz + mdz);
+    add('darkPlastic', rbox(mw, mh, 0.030, 0.008, 2), mx, cy, dz + mdz);
     // thin chin + bezel accent
-    add('bronze', box(mw - 0.02, 0.010, 0.034), mx, cy - mh / 2 + 0.006, dz + mdz);
+    add('bronze', rbox(mw - 0.02, 0.010, 0.034, 0.004, 1), mx, cy - mh / 2 + 0.006, dz + mdz);
     // screen glass faces the sitter (-Z)
     const sg = new THREE.PlaneGeometry(mw - 0.04, mh - 0.04);
     add('screen', sg, mx, cy, dz + mdz - 0.0165, { ry: PI });
     // neck + column collar + base
-    add('darkPlastic', box(0.055, 0.20, 0.030), mx, topY + 0.105, dz + mdz + 0.040);
-    add('bronze', box(0.070, 0.022, 0.040), mx, topY + 0.085, dz + mdz + 0.042);
-    add('darkPlastic', rbox(0.25, 0.014, 0.17, 0.006), mx, topY + 0.007, dz + mdz + 0.05);
+    add('darkPlastic', rbox(0.055, 0.20, 0.030, 0.011, 2), mx, topY + 0.105, dz + mdz + 0.040);
+    add('bronze', rbox(0.070, 0.022, 0.040, 0.008, 2), mx, topY + 0.085, dz + mdz + 0.042);
+    add('darkPlastic', rbox(0.25, 0.014, 0.17, 0.006, 2), mx, topY + 0.007, dz + mdz + 0.05);
   };
   for (const m of s.monitors) addMonitor(m.x, m.dz, m.w, m.h);
 
   // ---- laptop ----------------------------------------------------------
   if (s.laptop) {
     const lx = 0, lz = dz - 0.02;
-    add('darkPlastic', rbox(0.34, 0.017, 0.24, 0.007), lx, topY + 0.0095, lz);
+    add('darkPlastic', rbox(0.34, 0.017, 0.24, 0.007, 2), lx, topY + 0.0095, lz);
     const tilt = 0.30, hgt = 0.225;
-    add('darkPlastic', rbox(0.34, hgt, 0.012, 0.006), lx, topY + 0.018 + Math.cos(tilt) * hgt / 2, lz + 0.11 + Math.sin(tilt) * hgt / 2, { rx: tilt });
+    add('darkPlastic', rbox(0.34, hgt, 0.012, 0.005, 2), lx, topY + 0.018 + Math.cos(tilt) * hgt / 2, lz + 0.11 + Math.sin(tilt) * hgt / 2, { rx: tilt });
     const sg = new THREE.PlaneGeometry(0.31, hgt - 0.03);
     add('screen', sg, lx, topY + 0.018 + Math.cos(tilt) * hgt / 2 - 0.008, lz + 0.11 + Math.sin(tilt) * hgt / 2 - 0.009, { rx: -tilt, ry: PI });
   }
 
   // ---- desktop items -----------------------------------------------------
   if (s.items.includes('keyboard')) {
-    add('darkPlastic', rbox(0.37, 0.013, 0.125, 0.006), 0.0, topY + 0.008, dz - 0.27);
-    add('darkPlastic', rbox(0.06, 0.018, 0.10, 0.008), 0.27, topY + 0.009, dz - 0.24);
+    add('darkPlastic', rbox(0.37, 0.013, 0.125, 0.005, 2), 0.0, topY + 0.008, dz - 0.27);
+    add('darkPlastic', rbox(0.06, 0.018, 0.10, 0.008, 2), 0.27, topY + 0.009, dz - 0.24);
     const rk = 0.0205, rkz = 0.0175, gap = 0.0232, gapz = 0.0212;
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 14; c++) {
@@ -82679,32 +82694,32 @@ function buildSeat(s, mats, ctx) {
     add('keycap', box(gap * 6 - 0.003, 0.005, rkz), 0.0, topY + 0.0165, dz - 0.27 - 2 * gapz);
   }
   if (s.items.includes('mat')) {
-    add('leather', rbox(0.64, 0.006, 0.38, 0.003), 0.0, topY + 0.0035, dz - 0.25, { uv: [1.6, 1] });
+    add('leather', rbox(0.64, 0.006, 0.38, 0.003, 1), 0.0, topY + 0.0035, dz - 0.25, { uv: [1.6, 1] });
   }
   if (s.items.includes('paper')) {
     const pg = new THREE.PlaneGeometry(0.21, 0.297);
     add('paper', pg, 0.07, topY + 0.006 + 0.004, dz - 0.02, { rx: -PI / 2, rz: 0.14 });
   }
   if (s.items.includes('pen')) {
-    add('gold', cyl(0.0045, 0.0045, 0.145, 8), 0.22, topY + 0.011, dz - 0.04, { rx: PI / 2, ry: 0.45 });
+    add('gold', cyl(0.0045, 0.0045, 0.145, 10), 0.22, topY + 0.011, dz - 0.04, { rx: PI / 2, ry: 0.45 });
   }
   if (s.items.includes('mug')) {
     const mx = W / 2 - 0.18, mz = dz - 0.30;
-    add('ceramic', cyl(0.041, 0.036, 0.092, 18), mx, topY + 0.046, mz);
-    add('darkPlastic', new THREE.CircleGeometry(0.034, 16), mx, topY + 0.0915, mz, { rx: -PI / 2 });
-    add('ceramic', new THREE.TorusGeometry(0.028, 0.0075, 6, 14), mx + 0.045, topY + 0.048, mz, { ry: PI / 2 });
+    add('ceramic', cyl(0.041, 0.036, 0.092, 28), mx, topY + 0.046, mz);
+    add('darkPlastic', new THREE.CircleGeometry(0.034, 24), mx, topY + 0.0915, mz, { rx: -PI / 2 });
+    add('ceramic', new THREE.TorusGeometry(0.028, 0.0075, 9, 24), mx + 0.045, topY + 0.048, mz, { ry: PI / 2 });
   }
   if (s.items.includes('notebook')) {
-    add('leather', rbox(0.165, 0.022, 0.23, 0.004), -(W / 2 - 0.22), topY + 0.011, dz - 0.20, { ry: 0.18, uv: [0.6, 0.6] });
+    add('leather', rbox(0.165, 0.022, 0.23, 0.004, 1), -(W / 2 - 0.22), topY + 0.011, dz - 0.20, { ry: 0.18, uv: [0.6, 0.6] });
     add('paper', box(0.15, 0.012, 0.215), -(W / 2 - 0.22), topY + 0.0205, dz - 0.20, { ry: 0.18 });
   }
   if (s.items.includes('tablet')) {
-    add('darkPlastic', rbox(0.27, 0.012, 0.19, 0.005), W / 2 - 0.24, topY + 0.006, dz - 0.12, { ry: -0.25 });
+    add('darkPlastic', rbox(0.27, 0.012, 0.19, 0.005, 1), W / 2 - 0.24, topY + 0.006, dz - 0.12, { ry: -0.25 });
     add('screen', new THREE.PlaneGeometry(0.24, 0.16), W / 2 - 0.24, topY + 0.0125, dz - 0.12, { rx: -PI / 2, rz: -0.25 });
   }
   if (s.items.includes('tray')) {
-    add('darkPlastic', rbox(0.27, 0.055, 0.35, 0.008), W / 2 - 0.26, topY + 0.0275, dz - 0.18);
-    add('paper', rbox(0.22, 0.028, 0.30, 0.003), W / 2 - 0.26, topY + 0.069, dz - 0.18);
+    add('darkPlastic', rbox(0.27, 0.055, 0.35, 0.008, 2), W / 2 - 0.26, topY + 0.0275, dz - 0.18);
+    add('paper', rbox(0.22, 0.028, 0.30, 0.003, 1), W / 2 - 0.26, topY + 0.069, dz - 0.18);
   }
 
   // ---- 3차: per-seat personality props (sparse, architectural) ----------------
@@ -82714,15 +82729,15 @@ function buildSeat(s, mats, ctx) {
   };
   if (s.id === 'jay') {
     // brass pen cup with two pens
-    add('darkPlastic', cyl(0.034, 0.032, 0.095, 18), 0.60, topY + 0.0475, dz + 0.14);
-    add('gold', cyl(0.004, 0.004, 0.14, 6), 0.612, topY + 0.115, dz + 0.15, { rz: 0.16 });
-    add('gold', cyl(0.004, 0.004, 0.13, 6), 0.588, topY + 0.11, dz + 0.13, { rz: -0.2 });
+    add('darkPlastic', cyl(0.034, 0.032, 0.095, 28), 0.60, topY + 0.0475, dz + 0.14);
+    add('gold', cyl(0.004, 0.004, 0.14, 8), 0.612, topY + 0.115, dz + 0.15, { rz: 0.16 });
+    add('gold', cyl(0.004, 0.004, 0.13, 8), 0.588, topY + 0.11, dz + 0.13, { rz: -0.2 });
   }
   if (s.id === 'astra') {
     // stack of two art books + small ceramic bowl (left rear)
-    add('leather', rbox(0.25, 0.036, 0.185, 0.004), -0.60, topY + 0.018, dz + 0.20, { ry: 0.10, uv: [0.5, 0.4] });
-    add('paper', rbox(0.23, 0.030, 0.17, 0.003), -0.60, topY + 0.051, dz + 0.20, { ry: -0.06 });
-    add('ceramic', cyl(0.055, 0.035, 0.045, 20), -0.60, topY + 0.0885, dz + 0.20);
+    add('leather', rbox(0.25, 0.036, 0.185, 0.004, 1), -0.60, topY + 0.018, dz + 0.20, { ry: 0.10, uv: [0.5, 0.4] });
+    add('paper', rbox(0.23, 0.030, 0.17, 0.003, 1), -0.60, topY + 0.051, dz + 0.20, { ry: -0.06 });
+    add('ceramic', cyl(0.055, 0.035, 0.045, 32), -0.60, topY + 0.0885, dz + 0.20);
   }
   if (s.id === 'gemini') {
     // stoneware vase with three dried stems (left rear)
@@ -82730,33 +82745,33 @@ function buildSeat(s, mats, ctx) {
     add('ceramic', new THREE.LatheGeometry([
       new THREE.Vector2(0, 0), new THREE.Vector2(0.040, 0), new THREE.Vector2(0.052, 0.05),
       new THREE.Vector2(0.036, 0.13), new THREE.Vector2(0.028, 0.17),
-    ], 18), vx, topY, vz);
+    ], 30), vx, topY, vz);
     const stems = [[vx - 0.005, 0.17, vz, -0.08, 0.02, 0.26], [vx + 0.012, 0.17, vz, 0.10, -0.05, 0.23], [vx - 0.01, 0.17, vz, 0.02, 0.09, 0.20]];
     for (const st of stems) {
       const a = new THREE.Vector3(st[0], topY + st[1], st[2]);
       const bpt = new THREE.Vector3(st[0] + st[3] * st[5] * 2.2, topY + st[1] + st[5], st[2] + st[4] * st[5] * 2.2);
-      addBetween('trunk', 0.0025, 0.0035, a, bpt, { seg: 5 });
+      addBetween('trunk', 0.0025, 0.0035, a, bpt, { seg: 6 });
       tinyLeaf(bpt.x, bpt.y, bpt.z, new THREE.Vector3(st[3] * 3 + 0.3, 0.9, st[4] * 3 + 0.2), 0.075, 0.026);
       tinyLeaf(bpt.x, bpt.y - 0.03, bpt.z, new THREE.Vector3(-st[3] * 3 + 0.2, 0.8, -st[4] * 2 + 0.4), 0.06, 0.022);
     }
   }
   if (s.id === 'manus') {
     // folder stack (left rear) + sticky notes
-    add('paper', rbox(0.30, 0.016, 0.22, 0.003), -0.52, topY + 0.008, dz + 0.06, { ry: 0.08 });
-    add('leather', rbox(0.302, 0.008, 0.222, 0.003), -0.52, topY + 0.020, dz + 0.06, { ry: 0.08, uv: [0.5, 0.4] });
-    add('paper', rbox(0.085, 0.006, 0.085, 0.002), -0.44, topY + 0.003, dz - 0.26, { ry: -0.2 });
+    add('paper', rbox(0.30, 0.016, 0.22, 0.003, 1), -0.52, topY + 0.008, dz + 0.06, { ry: 0.08 });
+    add('leather', rbox(0.302, 0.008, 0.222, 0.003, 1), -0.52, topY + 0.020, dz + 0.06, { ry: 0.08, uv: [0.5, 0.4] });
+    add('paper', rbox(0.085, 0.006, 0.085, 0.002, 1), -0.44, topY + 0.003, dz - 0.26, { ry: -0.2 });
   }
   if (s.id === 'qwen') {
     // brass pen cup + pencil (left rear)
-    add('darkPlastic', cyl(0.034, 0.032, 0.095, 18), -0.64, topY + 0.0475, dz + 0.20);
-    add('gold', cyl(0.004, 0.004, 0.14, 6), -0.628, topY + 0.115, dz + 0.21, { rz: 0.18 });
-    add('gold', cyl(0.004, 0.004, 0.13, 6), -0.652, topY + 0.108, dz + 0.19, { rz: -0.15 });
+    add('darkPlastic', cyl(0.034, 0.032, 0.095, 28), -0.64, topY + 0.0475, dz + 0.20);
+    add('gold', cyl(0.004, 0.004, 0.14, 8), -0.628, topY + 0.115, dz + 0.21, { rz: 0.18 });
+    add('gold', cyl(0.004, 0.004, 0.13, 8), -0.652, topY + 0.108, dz + 0.19, { rz: -0.15 });
   }
   if (s.id === 'mongsil') {
     // small succulent in a stoneware pot (right rear)
     const px = 0.52, pz = dz + 0.18;
-    add('ceramic', cyl(0.055, 0.044, 0.075, 18), px, topY + 0.0375, pz);
-    add('darkPlastic', new THREE.CircleGeometry(0.050, 16), px, topY + 0.0755, pz, { rx: -PI / 2 });
+    add('ceramic', cyl(0.055, 0.044, 0.075, 28), px, topY + 0.0375, pz);
+    add('darkPlastic', new THREE.CircleGeometry(0.050, 24), px, topY + 0.0755, pz, { rx: -PI / 2 });
     for (let i = 0; i < 11; i++) {
       const a = (i / 11) * PI * 2 + (i % 2) * 0.3;
       const tilt = 0.55 + (i % 3) * 0.22;
@@ -82766,57 +82781,59 @@ function buildSeat(s, mats, ctx) {
   }
 
   // ---- desk lamp (brass task lamp, warm 3200K) ----------------------------
+  // v4: smoother silhouettes — beveled base disc, 36-seg shade, 20x14 spheres
   let lampLocal;
   {
     const lx = W / 2 - 0.25, lz = dz + 0.24;
-    add('gold', cyl(0.085, 0.095, 0.016, 22), lx, topY + 0.008, lz);
+    add('gold', discGeo(0.094, 0.016, 0.006, 36, 2), lx, topY + 0.008, lz);
     const t1 = new THREE.Vector3(lx, topY + 0.50, lz);
-    add('gold', cyl(0.010, 0.012, 0.50, 10), lx, topY + 0.25, lz);
+    add('gold', cyl(0.010, 0.012, 0.50, 16), lx, topY + 0.25, lz);
     // knuckle joint
-    add('bronze', new THREE.SphereGeometry(0.016, 10, 8), lx, topY + 0.50, lz);
+    add('bronze', new THREE.SphereGeometry(0.016, 20, 14), lx, topY + 0.50, lz);
     const head = new THREE.Vector3(lx - 0.20, topY + 0.435, lz - 0.16);
-    addBetween('gold', 0.008, 0.008, t1, head, { seg: 8 });
+    addBetween('gold', 0.008, 0.008, t1, head, { seg: 14 });
     const dir = head.clone().sub(t1).normalize();
     const qShade = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
-    add('gold', new THREE.CylinderGeometry(0.034, 0.082, 0.10, 20, 1, true), head.x + dir.x * 0.03, head.y + dir.y * 0.03, head.z + dir.z * 0.03, { quat: qShade });
+    add('gold', new THREE.CylinderGeometry(0.034, 0.082, 0.10, 36, 1, true), head.x + dir.x * 0.03, head.y + dir.y * 0.03, head.z + dir.z * 0.03, { quat: qShade });
     // shade cap
-    add('gold', new THREE.SphereGeometry(0.036, 12, 8), head.x - dir.x * 0.012, head.y - dir.y * 0.012, head.z - dir.z * 0.012);
+    add('gold', new THREE.SphereGeometry(0.036, 22, 14), head.x - dir.x * 0.012, head.y - dir.y * 0.012, head.z - dir.z * 0.012);
     const qDisc = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
-    add('lampEmissive', new THREE.CircleGeometry(0.074, 20), head.x + dir.x * 0.068, head.y + dir.y * 0.068, head.z + dir.z * 0.068, { quat: qDisc });
-    add('lampEmissive', new THREE.SphereGeometry(0.024, 12, 10), head.x + dir.x * 0.045, head.y + dir.y * 0.045, head.z + dir.z * 0.045);
+    add('lampEmissive', new THREE.CircleGeometry(0.074, 36), head.x + dir.x * 0.068, head.y + dir.y * 0.068, head.z + dir.z * 0.068, { quat: qDisc });
+    add('lampEmissive', new THREE.SphereGeometry(0.024, 20, 14), head.x + dir.x * 0.045, head.y + dir.y * 0.045, head.z + dir.z * 0.045);
     lampLocal = new THREE.Vector3(head.x + dir.x * 0.12, head.y + dir.y * 0.12, head.z + dir.z * 0.12);
   }
 
   // ---- executive chair -----------------------------------------------------
   {
     const C = 'chairLeather';
-    add(C, rbox(0.52, 0.12, 0.50, 0.045), 0, 0.485, -0.02, { uv: [1, 1] });
-    add('woodDeep', rbox(0.50, 0.035, 0.47, 0.02), 0, 0.415, -0.02, { uv: [0.5, 0.5] });
+    add(C, rbox(0.52, 0.12, 0.50, 0.045, 3), 0, 0.485, -0.02, { uv: [1, 1] });
+    add('woodDeep', rbox(0.50, 0.035, 0.47, 0.02, 2), 0, 0.415, -0.02, { uv: [0.5, 0.5] });
     // water-fall front roll on the seat cushion
-    add(C, rbox(0.50, 0.05, 0.075, 0.024), 0, 0.522, 0.215, { uv: [0.8, 0.5] });
+    add(C, rbox(0.50, 0.05, 0.075, 0.024, 2), 0, 0.522, 0.215, { uv: [0.8, 0.5] });
     // backrest (leaning back slightly)
-    add(C, rbox(0.50, 0.64, 0.105, 0.045), 0, 0.86, -0.265, { rx: -0.12, uv: [1, 1] });
-    add('woodDeep', rbox(0.52, 0.66, 0.035, 0.02), 0, 0.86, -0.325, { rx: -0.12 });
+    add(C, rbox(0.50, 0.64, 0.105, 0.045, 3), 0, 0.86, -0.265, { rx: -0.12, uv: [1, 1] });
+    add('woodDeep', rbox(0.52, 0.66, 0.035, 0.02, 2), 0, 0.86, -0.325, { rx: -0.12 });
     // 3차: vertical comfort seam + lumbar roll
-    add(C, rbox(0.016, 0.56, 0.10, 0.006), 0, 0.86, -0.222, { rx: -0.12 });
-    add(C, rbox(0.40, 0.085, 0.075, 0.03), 0, 0.665, -0.215, { rx: -0.10, uv: [0.8, 0.4] });
+    add(C, rbox(0.016, 0.56, 0.10, 0.006, 1), 0, 0.86, -0.222, { rx: -0.12 });
+    add(C, rbox(0.40, 0.085, 0.075, 0.03, 2), 0, 0.665, -0.215, { rx: -0.10, uv: [0.8, 0.4] });
     // armrests
     for (const sx of [-1, 1]) {
-      add(C, rbox(0.075, 0.042, 0.35, 0.02), sx * 0.295, 0.655, -0.04);
-      add('gold', box(0.026, 0.20, 0.03), sx * 0.295, 0.545, -0.13);
+      add(C, rbox(0.075, 0.042, 0.35, 0.02, 2), sx * 0.295, 0.655, -0.04);
+      add('gold', rbox(0.026, 0.20, 0.03, 0.008, 1), sx * 0.295, 0.545, -0.13);
     }
-    // gas column + 5-star base + casters
-    add('gold', cyl(0.032, 0.040, 0.26, 14), 0, 0.255, -0.02);
+    // gas column + 5-star base + casters (v4: 26-seg column, rounded star legs, 20x14 casters, hub cap)
+    add('gold', cyl(0.032, 0.040, 0.26, 26), 0, 0.255, -0.02);
+    add('bronze', discGeo(0.075, 0.034, 0.010, 28, 2), 0, 0.102, -0.02);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * PI * 2 + 0.3;
       const wx = Math.cos(a), wz = Math.sin(a);
-      add('bronze', box(0.36, 0.032, 0.05), wx * 0.18, 0.098, -0.02 + wz * 0.18, { ry: -a });
-      add('darkPlastic', new THREE.SphereGeometry(0.034, 12, 10), wx * 0.34, 0.034, -0.02 + wz * 0.34);
+      add('bronze', rbox(0.36, 0.032, 0.05, 0.014, 2), wx * 0.18, 0.098, -0.02 + wz * 0.18, { ry: -a });
+      add('darkPlastic', new THREE.SphereGeometry(0.034, 20, 14), wx * 0.34, 0.034, -0.02 + wz * 0.34);
     }
   }
 
   // nameplate base (part of the merged seat geometry)
-  add('woodDeep', rbox(0.27, 0.045, 0.035, 0.006), 0, 0.778, dz + 0.40);
+  add('woodDeep', rbox(0.27, 0.045, 0.035, 0.006, 1), 0, 0.778, dz + 0.40);
 
   // ---- build seat group (local frame) ----------------------------------------
   const { group, meshes } = sb.build();
