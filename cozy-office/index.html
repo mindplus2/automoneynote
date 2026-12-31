@@ -89205,6 +89205,7 @@ if (WITH_AVATAR) {
   avatarPromise = loadJayAvatar(scene, jaySeat)
     .then((j) => {
       avatar = { ready: true, enabled: true, report: j.report };
+      renderer.shadowMap.needsUpdate = true;   // v2: 그림자 맵 수동 갱신 — 아바타 로드 후 한 번 다시 그린다
       if (window.__cozy) window.__cozy.avatar = avatar;
       window.dispatchEvent(new CustomEvent('cozy-avatar', { detail: j.report }));
       return j;
